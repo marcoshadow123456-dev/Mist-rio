@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mistério</title>
+
+  <style>
+    /* Reset básico e fonte arredondada com fallbacks seguros */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Nunito', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+      background-color: #d90429;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fundo estilo portal hipnótico com listras circulares concêntricas */
+    .portal-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      overflow: hidden;
+      background-color: #e60023;
+    }
+
+    .portal-rings {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240vmax;
+      height: 240vmax;
+      transform: translate(-50%, -50%) scale(1);
+      background: repeating-radial-gradient(
+        circle at center,
+        #780000 0px,
+        #780000 28px,
+        #e60023 28px,
+        #e60023 56px
+      );
+      animation: portalPulse 1.8s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes portalPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.92);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.0);
+      }
+    }
+
+    /* Vinheta suave para dar profundidade ao portal */
+    .portal-vignette {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 25%, rgba(60, 0, 0, 0.55) 100%);
+    }
+
+    /* Estrutura principal das páginas (100% centralizada) */
+    .page-section {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .page-hidden {
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: scale(0.94);
+    }
+
+    .page-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Textos */
+    .text-shadow-strong {
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-page1 {
+      font-size: clamp(1.6rem, 5vw, 3.5rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1.25;
+      max-width: 900px;
+      margin-bottom: 36px;
+    }
+
+    .title-page2 {
+      font-size: clamp(1.25rem, 4vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.35;
+      max-width: 850px;
+      margin-bottom: 28px;
+      padding: 0 10px;
+    }
+
+    /* Botão principal chamativo e pulsante */
+    .btn-portal {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe5e5 100%);
+      color: #a30015;
+      border: none;
+      border-radius: 9999px;
+      padding: 18px 38px;
+      font-family: inherit;
+      font-size: clamp(1.1rem, 3.5vw, 1.75rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 255, 255, 0.7);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: btnPulse 2s infinite;
+    }
+
+    .btn-portal:hover {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 25px rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-portal:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes btnPulse {
+      0% {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 255, 255, 0.65);
+      }
+      70% {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 18px rgba(255, 255, 255, 0);
+      }
+      100% {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+    }
+
+    /* Botão discreto de voltar */
+    .btn-back {
+      background-color: rgba(0, 0, 0, 0.4);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 9999px;
+      padding: 10px 26px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background-color: rgba(0, 0, 0, 0.65);
+      transform: scale(1.04);
+    }
+
+    /* Container das 3 imagens (Mobile primeiro) */
+    .gallery-container {
+      width: 100%;
+      max-width: 1050px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .img-card {
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+    }
+
+    /* Tamanhos no Mobile */
+    .card-side {
+      width: 100px;
+    }
+
+    .card-center {
+      width: 200px;
+      order: -1; /* Beatriz fica no topo ou destaque no mobile */
+    }
+
+    /* Destaque extra na foto da Beatriz */
+    .card-center img {
+      border-color: #ffffff;
+      border-width: 5px;
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.6), 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Layout no Desktop / Telas maiores */
+    @media (min-width: 768px) {
+      .gallery-container {
+        flex-wrap: nowrap;
+        gap: 32px;
+      }
+
+      .card-side {
+        width: 150px;
+      }
+
+      .card-center {
+        width: 340px;
+        order: 0; /* Beatriz volta exatamente pro centro entre os dois */
+      }
+
+      .card-shadow img {
+        transform: rotate(-4deg);
+      }
+
+      .card-fnaf img {
+        transform: rotate(4deg);
+      }
+
+      .img-card img:hover {
+        transform: scale(1.06) rotate(0deg);
+      }
+    }
+
+    /* Animação pop-in suave nas imagens ao revelar */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) translateY(24px);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06) translateY(-4px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    #page2.page-visible .pop-1 {
+      animation: popIn 0.6s ease 0.1s forwards;
+    }
+
+    #page2.page-visible .pop-2 {
+      animation: popIn 0.65s ease 0.25s forwards;
+    }
+
+    #page2.page-visible .pop-3 {
+      animation: popIn 0.6s ease 0.4s forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo Portal Animado -->
+  <div class="portal-bg" aria-hidden="true">
+    <div class="portal-rings"></div>
+  </div>
+  <div class="portal-vignette" aria-hidden="true"></div>
+
+  <!-- PÁGINA 1: Tela Inicial -->
+  <main id="page1" class="page-section page-visible">
+    <h1 class="title-page1 text-shadow-strong">
+      TOQUE NO BOTÃO E DESCUBRA A PESSOA MAIS ARROMBADA DO UNIVERSO
+    </h1>
+
+    <button id="revealBtn" type="button" class="btn-portal">
+      TOQUE E DESCUBRA
+    </button>
+  </main>
+
+  <!-- PÁGINA 2: Tela de Revelação -->
+  <section id="page2" class="page-section page-hidden">
+    
+    <!-- Container das 3 imagens -->
+    <div class="gallery-container">
+      
+      <!-- Lado Esquerdo: Shadow (menor) -->
+      <div class="img-card card-side card-shadow pop-1">
+        <img
+          src="https://i.imgur.com/fyLaO47.png"
+          alt="Shadow"
+          referrerpolicy="no-referrer"
+          onerror="this.src='https://placehold.co/300x380/111111/ffffff?text=Shadow'"
+        >
+      </div>
+
+      <!-- Centro: Beatriz (BEM maior e em destaque) -->
+      <div class="img-card card-center pop-2">
+        <img
+          src="https://i.imgur.com/Awb1zwq.jpeg"
+          alt="Beatriz"
+          referrerpolicy="no-referrer"
+          onerror="this.src='https://placehold.co/450x450/780000/ffffff?text=Beatriz'"
+        >
+      </div>
+
+      <!-- Lado Direito: FNAF GIF (menor) -->
+      <div class="img-card card-side card-fnaf pop-3">
+        <img
+          src="https://i.imgur.com/PP4tAhk.gif"
+          alt="FNAF"
+          referrerpolicy="no-referrer"
+          onerror="this.src='https://placehold.co/300x300/2b1055/ffffff?text=FNAF'"
+        >
+      </div>
+
+    </div>
+
+    <!-- Texto da revelação -->
+    <h2 class="title-page2 text-shadow-strong">
+      Achou que era a Beatriz? Achou errado corno, a Beatriz é a pessoa mais legal e cheirosa do universo
+    </h2>
+
+    <!-- Botão discreto para voltar -->
+    <button id="backBtn" type="button" class="btn-back">
+      ← Voltar
+    </button>
+
+  </section>
+
+  <script>
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const revealBtn = document.getElementById('revealBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    // Transição da Página 1 para a Página 2
+    revealBtn.addEventListener('click', function () {
+      page1.classList.remove('page-visible');
+      page1.classList.add('page-hidden');
+
+      setTimeout(function () {
+        page2.classList.remove('page-hidden');
+        page2.classList.add('page-visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 200);
+    });
+
+    // Transição de volta da Página 2 para a Página 1
+    backBtn.addEventListener('click', function () {
+      page2.classList.remove('page-visible');
+      page2.classList.add('page-hidden');
+
+      setTimeout(function () {
+        page1.classList.remove('page-hidden');
+        page1.classList.add('page-visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 200);
+    });
+  </script>
+</body>
+</html>
